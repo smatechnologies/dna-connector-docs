@@ -54,14 +54,6 @@ This page documents version history for the Fiserv DNA Connector, including new 
 
 :eight_spoked_asterisk: CON-2512 Fixed a problem validating Oracle connection file and handle decryption errors.
 
-:eight_spoked_asterisk: CON-2513 SMARunDNAJob now ends with exit code 1 when SQRWT or the AdditionalErrorCheckPath program cannot be started.
-
-:eight_spoked_asterisk: CON-2514 The DNA Query Processor now ends with exit code 1 when a request fails and reports configuration file errors clearly.
-
-:eight_spoked_asterisk: CON-2516 SMARunDNAJob now checks report copy destinations before the DNA job runs, and a report copy that fails now fails the job.
-
-:eight_spoked_asterisk: CON-2661 Added the optional `TrustServerCertificate` setting to `SMADNAQueryProcessor.ini` for OpCon SQL Servers that present a self-signed or untrusted certificate.
-
 ### 26.0.0
 
 2026 March
