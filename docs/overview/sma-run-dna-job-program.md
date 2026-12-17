@@ -23,6 +23,7 @@ SMARunDNAJob exits with one of the following codes:
 | `0` | Job completed successfully. |
 | `1` | Job failed. Check the log file for details. |
 | `5001` | File-load job completed with `TBL` (partial load) status rather than full `LOAD` status. |
+| Any other value | Passed through unchanged from SQRWT, or from the program named in `AdditionalErrorCheckPath` when it runs. |
 
 ## File-load jobs
 
@@ -51,7 +52,7 @@ For full configuration details, see [SMARunDNAJob program configuration](../conf
 
 **Q: What is enhanced monitoring?**
 
-A: Enhanced monitoring tracks the active Oracle session associated with the running DNA job. SMARunDNAJob polls the Oracle `V$SESSION` or `GV$SESSION` table at regular intervals. If the session disappears before the job completes, SMARunDNAJob reports the job as failed. Enable enhanced monitoring by setting the `LostSessionTimeoutSeconds` and `MachineName` parameters in `SMARunDNAJob.ini`.
+A: Enhanced monitoring tracks the active Oracle session associated with the running DNA job. SMARunDNAJob checks the Oracle `V$SESSION` or `GV$SESSION` table every 10 seconds. If no active session is found for longer than `LostSessionTimeoutSeconds`, SMARunDNAJob reports the job as failed. Configure enhanced monitoring with the `[Enhanced Monitoring]` settings in `SMARunDNAJob.ini`; a `LostSessionTimeoutSeconds` value of `0` disables the lost-session check. See [SMARunDNAJob configuration settings](../configuration/sma-run-dna-job-program.md#enhanced-monitoring).
 
 **Q: When should I use `GV$SESSION` instead of `V$SESSION`?**
 

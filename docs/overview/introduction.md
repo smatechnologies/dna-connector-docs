@@ -30,6 +30,6 @@ See [SMARunDNAJob program](./sma-run-dna-job-program.md) for details.
 
 ### Convert DNA Template program
 
-The Convert DNA Template program (`SMAConvertDNATemplate.exe`) imports existing Fiserv DNA templates into OpCon as schedules and jobs. Rather than recreating each APPL manually, the program connects to the Fiserv DNA Oracle database, extracts template data, and generates XML files that OpCon's DDI service imports automatically — including all job dependencies.
+The Convert DNA Template program (`SMAConvertDNATemplate.exe`) imports existing Fiserv DNA templates into OpCon as schedules and jobs. Rather than recreating each APPL manually, the program connects to the Fiserv DNA Oracle database, extracts template data, and creates the schedules and jobs through the OpCon REST API — including the job dependencies.
 
 See [Convert DNA Template program](./convert-dna-template-program.md) for details.
