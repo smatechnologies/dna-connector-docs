@@ -45,21 +45,22 @@ OracleFile=
 PathToMsgInDirectory=
 OpConUser=
 OpConPassword=
-JobStartEvent=$
+JobStartEvent=
 
 [Enhanced Monitoring]
 LostSessionTimeoutSeconds=
 MachineName=
 FailInactiveStatus=
-AdditionalErrorCheck=
+AdditionalErrorCheckPath=
 AdditionalErrorCheckArgs=
+Cluster=
 
 [SQRT Parameters]
 SQTBaseDirectory=
 SQTBaseDirectoryAlternate1=
 SQTUser=
 SQTPassword=
-SQTDatabase=n
+SQTDatabase=
 SQTOptions=
 SQTErrorFile=
 SQTReportPath=
@@ -94,9 +95,9 @@ The General settings control core program behavior — log retention, the SQRWT 
 
 | Setting | Required | Description |
 |---|---|---|
-| `DaysOfLogFilesToKeep` | No | Number of days to retain log files. Log files older than this value are purged automatically. |
-| `Program2Execute` | Yes | Full path to the SQRWT program (`sqrwt.exe` or `sqrt.exe`). |
-| `SQTArgumentTemplate` | Yes | Template for building the SQRWT command-line argument string. Supported tokens are replaced at run time: `[[SQTPath]]`, `[[SQTUser]]`, `[[SQTPassword]]`, `[[SQTDatabase]]`, `[[SQTOptions]]`, `[[SQTErrorFile]]`, `[[SQTResponseFile]]`. |
+| `DaysOfLogFilesToKeep` | No | Number of days to retain log files. Log files older than this value are purged automatically. Default: `3`. |
+| `Program2Execute` | Yes | Full path to the SQRWT program (`sqrwt.exe` or `sqrt.exe`). SMARunDNAJob exits if the file does not exist. |
+| `SQTArgumentTemplate` | Yes | Template for building the SQRWT command-line argument string. Supported tokens are replaced at run time: `[[SQTPath]]`, `[[SQTUser]]`, `[[SQTPassword]]`, `[[SQTDatabase]]`, `[[SQTOptions]]`, `[[SQTErrorFile]]`, `[[SQTResponseFile]]`, `[[ApplNumber]]`, `[[ApplName]]`. When `SQTOverrideDatabase` is set, `[[SQTDatabase]]` is replaced with that value. |
 | `EnvFile` **†** | Yes | Full path to the environment file that sets up the execution environment for SQRWT. See [Environment file](../reference/environment-file.md). |
 | `ErrorWordsFile` **†** | No | Full path to `SMAErrorWordsFile.txt`. Rows in the DNA error table matching these expressions cause the job to fail. See [SMAErrorWordsFile](../reference/sma-error-words-file.md). |
 
@@ -106,7 +107,7 @@ The Oracle Parameters section points SMARunDNAJob to the Oracle connection file 
 
 | Setting | Required | Description |
 |---|---|---|
-| `OracleFile` | Yes | Full path to `SMAOracleConnection.ini`. This file replaces the legacy inline Oracle connection parameters. |
+| `OracleFile` | Yes | Full path to `SMAOracleConnection.ini`. This file replaces the legacy inline Oracle connection parameters. SMARunDNAJob exits if the setting is empty or the file does not exist. |
 
 ## Event Settings
 
@@ -117,7 +118,7 @@ The Event Settings control OpCon events that SMARunDNAJob can fire when a job st
 | `PathToMsgInDirectory` | Yes | Directory where OpCon MSGIN event files are placed. Use a UNC path if there is no Windows Agent installed on the machine running SMARunDNAJob. |
 | `OpConUser` | Yes | A valid OpCon user ID with permissions to create events. Required even when `JobStartEvent` is not set: SMARunDNAJob reads this key on every run and exits if it is missing or empty. |
 | `OpConPassword` | Yes | Password for the `OpConUser`, or the name of an encrypted password file created with SMACreatePasswordFile. Required even when `JobStartEvent` is not set. |
-| `JobStartEvent` | No | An OpCon event generated when the job starts. Supported tokens: `[[SCHEDDATE]]`, `[[SCHEDNAME]]`, `[[JOBNAME]]`, `[[DNAQueueID]]`, `[[DNAEffectiveDate]]`. |
+| `JobStartEvent` | No | An OpCon event generated when the job starts. Supported tokens: `[[SCHEDDATE]]`, `[[SCHEDNAME]]`, `[[JOBNAME]]`, `[[DNAQueueID]]`, `[[DNAEffectiveDate]]`, `[[ApplNumber]]`, `[[ApplName]]`. |
 
 ## Enhanced Monitoring
 
@@ -125,21 +126,12 @@ The Enhanced Monitoring settings control how SMARunDNAJob tracks the Oracle sess
 
 | Setting | Required | Description |
 |---|---|---|
-| `LostSessionTimeoutSeconds` **†** | Yes | Timeout, in seconds, for the Oracle session monitoring thread. If no active session is found within this time, the session is considered lost and the job fails. Set it to `0` to turn off the lost-session failure, or to `10` or higher. Session monitoring itself always runs and cannot be turned off. See the caution below. |
-| `MachineName` **†** | No | The machine name to match in the Oracle `V$SESSION` table. SMARunDNAJob matches it against `TERMINAL` with a trailing-match comparison (`LIKE '%<name>'`), so a value that ends the terminal name is enough. If no row is found, it retries the same comparison against `MACHINE`. If not set, SMARunDNAJob uses the `COMPUTERNAME` environment variable. |
-| `FailInactiveStatus` **†** | Yes | Set to `true` to treat an Oracle session status of `INACTIVE` as a failure. Set to `false` to allow inactive status. |
-| `AdditionalErrorCheckPath` | No | Full path to a post-processing script or application. If SQRWT exits with code `0`, SMARunDNAJob runs this program and uses its exit code as the final exit code. The key name must be `AdditionalErrorCheckPath`; `AdditionalErrorCheck` is not read (CON-2506). |
+| `LostSessionTimeoutSeconds` **†** | Yes | Timeout, in seconds, for the Oracle session monitoring thread. The countdown starts when a session check does not find the job's session active. If the session is not found active again before the countdown passes this value, the session is considered lost and the job fails with `ERROR: Session appears to have been lost`. Set it to `0` to turn off the lost-session failure. Session monitoring itself always runs and cannot be turned off. |
+| `MachineName` **†** | No | The machine name to match in the Oracle `V$SESSION` table. SMARunDNAJob matches it against `TERMINAL` with a case-insensitive trailing-match comparison (`LIKE '%<name>'`), so a value that ends the terminal name is enough. If no row is found, it retries the same comparison against `MACHINE`. If not set, SMARunDNAJob uses the `COMPUTERNAME` environment variable. |
+| `FailInactiveStatus` **†** | Yes | Set to `true` to treat an Oracle session status of `INACTIVE` as not running, which starts the lost-session countdown. Set to `false` to treat an `INACTIVE` session as running. Must be `true` or `false`. |
+| `AdditionalErrorCheckPath` | No | Full path to a post-processing script or application. If the job has not failed by the time SQRWT and the error checks finish, SMARunDNAJob runs this program and uses its exit code as the final exit code. SMARunDNAJob exits if the file does not exist. A key named `AdditionalErrorCheck` is not read; when SMARunDNAJob finds one, it writes a warning to the log. |
 | `AdditionalErrorCheckArgs` | No | Arguments to pass to the application specified in `AdditionalErrorCheckPath`. |
-| `Cluster` | No | Set to `true` to poll `GV$SESSION` instead of `V$SESSION`. Use this setting when the Fiserv DNA Oracle environment uses multiple nodes (RAC). Any value other than `true` is treated as `false`. |
-
-:::caution
-
-Set `LostSessionTimeoutSeconds` to `0` or to `10` or higher. The countdown advances every
-second but the session is only checked every 10 seconds, so a value from `1` to `9` expires
-before the first check can clear it and every job fails with
-`ERROR: Session appears to have been lost` (CON-2503).
-
-:::
+| `Cluster` **†** | No | Set to `true` to poll `GV$SESSION` instead of `V$SESSION`. Use this setting when the Fiserv DNA Oracle environment uses multiple nodes (RAC). Any value other than `true` is treated as `false`. |
 
 ## SQRT Parameters
 
@@ -176,19 +168,13 @@ Use DriveMappings when SMARunDNAJob needs to connect to network shares as mapped
 
 | Setting | Required | Description |
 |---|---|---|
-| `Drive1`…`Drive99` | No | Drive mapping definition. Each value contains four fields separated by a pipe (`\|`): local drive letter, share name, user name, and either the password in plain text or the path of a password file. The fourth field is not decrypted, so an encrypted value does not work here. For example: `Z:\|\\server\share\|domain\user\|C:\SMA\DNA\sharepw.txt`. See the caution below. |
-
-:::caution
-
-SMARunDNAJob writes the whole `DriveN` value to its log file, including the fourth field
-(CON-2500). Use the path of a password file rather than a plain-text password so that the
-password itself is not written to the log.
-
-:::
+| `Drive1`…`Drive99` | No | Drive mapping definition. Each value contains four fields separated by a pipe (`\|`): local drive letter, share name, user name, and the password encrypted with the Enterprise Manager Password Encryption Tool. SMARunDNAJob exits if a value does not have exactly four fields. A drive that already exists is not mapped again. In the log file, SMARunDNAJob shows the drive, share and user name, and masks the password. |
 
 ## Output File Handling
 
-The Output File Handling settings control whether and where SMARunDNAJob copies the output file after a job completes. Enable each copy target individually (`CopyReportToOutput`, `CopyReportToOptical`, `CopyReportToPartner`), then set the corresponding destination path.
+The Output File Handling settings control whether and where SMARunDNAJob copies the output files after a job completes. `CopyReportToOutput` turns on the copy to `OutputReportDirectory`. The Optical and Partner copies are made from that output folder, so they take place only when `CopyReportToOutput` is also `true`.
+
+SMARunDNAJob checks that the Optical, Partner and Distribution Ticket directories it needs exist before it runs SQRWT, and exits if one does not. A copy that fails after the job has run fails the job with exit code `1`, unless the job already has a non-zero exit code.
 
 :::info Note
 
@@ -202,11 +188,11 @@ be left empty, but SMARunDNAJob exits if a key is absent altogether.
 |---|---|---|
 | `OutputReportDirectory` | No | If `CopyReportToOutput` is `true`, the output file is copied to `OutputReportDirectory\<effective date>\<queue number>`. |
 | `CopyReportToOutput` **†** | Yes | Set to `true` to copy the output file to `OutputReportDirectory`. |
-| `OpticalReportDirectory` | No | If `CopyReportToOptical` is `true`, the output file is copied to this directory. |
+| `OpticalReportDirectory` | No | If `CopyReportToOptical` is `true`, the output files are copied to this directory. A file that already exists there is not overwritten: SMARunDNAJob adds a number from `0` to `100` to the end of the new file's name. |
 | `PartnerReportDirectory` | No | If `CopyReportToPartner` is `true`, the output file is copied to `PartnerReportDirectory\<effective date>\<queue number>`. Separate multiple destinations with a semicolon. |
 | `CopyReportToOptical` **†** | Yes | Set to `true` to copy the output file to `OpticalReportDirectory`. |
 | `CopyReportToPartner` **†** | Yes | Set to `true` to copy the output file to `PartnerReportDirectory\<effective date>\<queue number>`. |
-| `DistributionTicketDirectory` | No | Directory for Distribution Ticket files created when `CopyReportToOutput` is `true` and either `CopyReportToOptical` or `CopyReportToPartner` is also `true`. |
+| `DistributionTicketDirectory` | No | Directory for Distribution Ticket files. When it is set, `CopyReportToOutput` is `true`, and either `CopyReportToOptical` or `CopyReportToPartner` is `true`, SMARunDNAJob writes a Distribution Ticket file and generates a `$JOB:ADD` event instead of copying the files to the Optical and Partner directories. When it is set and `CopyReportToOptical` or `CopyReportToPartner` is `true`, `DistributionJobScheduleName`, `DistributionJobJobName` and `DistributionJobFrequency` are all required, and SMARunDNAJob exits if one is missing. |
 | `DistributionJobScheduleName` | No | Schedule name for the `$JOB:ADD` event generated when distribution copying is active. |
 | `DistributionJobJobName` | No | Job name for the `$JOB:ADD` event generated when distribution copying is active. |
 | `DistributionJobFrequency` | No | Frequency for the `$JOB:ADD` event generated when distribution copying is active. |

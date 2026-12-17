@@ -12,7 +12,7 @@ tags:
 
 ## What is it?
 
-SMARunDNAJob connects to the Fiserv DNA Oracle database using a dedicated connection file, `SMAOracleConnection.ini`. This file holds the Oracle server details and encrypted credentials.
+SMARunDNAJob and the DNA Query Processor connect to the Fiserv DNA Oracle database using a dedicated connection file, `SMAOracleConnection.ini`. This file holds the Oracle server details and encrypted credentials. SMARunDNAJob finds it through the `OracleFile` setting in `SMARunDNAJob.ini`, and the DNA Query Processor through the `oracleconnfile` setting in `SMADNAQueryProcessor.ini`.
 
 ## Prerequisites
 
@@ -51,8 +51,9 @@ ServiceName=
 | Setting | Required | Description |
 |---|---|---|
 | `HostName` | Yes | The host name of the server running the Fiserv DNA Oracle database. |
-| `Port` | Yes | The port used to connect to the Oracle database. |
+| `Port` | Yes | The port used to connect to the Oracle database. The DNA Query Processor requires a number from `1` to `65535`. |
 | `ServiceName` | Yes | The Oracle service name for the Fiserv DNA database. Used by SMADNAQueryProcessor, which is what the **Job DNA Query** tab in Enterprise Manager queries. SMARunDNAJob reads this value and then replaces it with `SQTDatabase` from `SMARunDNAJob.ini`, so it has no effect on the database that jobs run against. |
+| `Timeout` | No | The Oracle connection timeout, in seconds, used by the DNA Query Processor. Default: `120`. SMARunDNAJob does not read this setting. |
 
 :::caution
 
@@ -91,6 +92,6 @@ ServiceName=<oracle service name>
 
 A: The Password Encryption Tool is available in Enterprise Manager under the **Tools** menu.
 
-**Q: What happens if I enter a plain-text password instead of an encrypted one?**
+**Q: What happens if I enter a plain-text user name or password instead of an encrypted one?**
 
-A: SMARunDNAJob will fail to connect. All passwords in the `SMAOracleConnection.ini` file must be encrypted using the Password Encryption Tool.
+A: SMARunDNAJob and the DNA Query Processor stop before connecting and report that the `UserName` or `Password` in `SMAOracleConnection.ini` is not encrypted correctly. Encrypt both values using the Password Encryption Tool.

@@ -12,7 +12,7 @@ tags:
 
 ## What is it?
 
-The DNA Query Processor (`SMADNAQueryProcessor.exe`) handles communication between OpCon's Request Router and the Fiserv DNA Oracle database. It requires a configuration file, `SMADNAQueryProcessor.ini`, that points it to both the OpCon database connection file and the Oracle connection file you created in the previous steps.
+The DNA Query Processor (`SMADNAQueryProcessor.exe`) handles communication between OpCon's Request Router and the Fiserv DNA Oracle database. It requires a configuration file, `SMADNAQueryProcessor.ini`, that points it to the Oracle connection file you created in the previous step. SMADNAQueryProcessor reads this file from the directory where `SMADNAQueryProcessor.exe` is installed.
 
 ## Prerequisites
 
@@ -28,7 +28,6 @@ The DNA Query Processor (`SMADNAQueryProcessor.exe`) handles communication betwe
 ```
 opcondatfile=
 oracleconnfile=
-TrustServerCertificate=True
 ```
 
 **3.** Use the table below to fill in each setting, then save the file.
@@ -37,8 +36,17 @@ TrustServerCertificate=True
 
 | Setting | Required | Description |
 |---|---|---|
-| `opcondatfile` | No | The full path to `SMAODBCConfiguration.dat`. SMADNAQueryProcessor does not read this key (CON-2514). Keep it in the file for compatibility with earlier releases, but changing it has no effect. |
-| `oracleconnfile` | Yes | The full path to `SMAOracleConnection.ini`. |
+| `opcondatfile` | No | The full path to `SMAODBCConfiguration.dat`. SMADNAQueryProcessor does not read this key, so changing it has no effect. |
+| `oracleconnfile` | Yes | The full path to `SMAOracleConnection.ini`. SMADNAQueryProcessor reports an error if the key is missing or empty, or if the file does not exist. |
+| `TrustServerCertificate` | No | Starting with version 26.0.1, set to `True` to connect to the OpCon database without validating the SQL Server certificate. Use it only when the OpCon SQL Server presents a self-signed or otherwise untrusted certificate and the connection fails with `The certificate chain was issued by an authority that is not trusted`. Must be `True` or `False`. Default: `False`. |
+
+Key names are not case-sensitive, and spaces around the key and the value are ignored. A value can be enclosed in double quotes. Lines that start with `;` or `#` are comments. Any other line that does not contain `=` is reported as an error.
+
+:::caution
+
+Setting `TrustServerCertificate=True` turns off certificate validation for the OpCon database connection. Install a trusted certificate on the OpCon SQL Server where possible, and use this setting only when that is not an option.
+
+:::
 
 :::tip Example
 

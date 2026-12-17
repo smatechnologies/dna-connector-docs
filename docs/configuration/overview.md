@@ -25,7 +25,7 @@ Sample INI files are available in the `DNA/docs/INI_Samples` directory. Use them
 | `SMAODBCConfiguration.dat` | Copied from OpCon SAM folder into `DNA\` | Provides the OpCon database connection string to the DNA Connector. |
 | `SMARequestRouter.ini` | Updated on the OpCon server | Registers the DNA Query Processor with OpCon's Request Router so OpCon knows how to route DNA job requests. |
 | `SMAOracleConnection.ini` | Created in `DNA\` | Provides the Fiserv DNA Oracle database host, port, service name, and encrypted credentials. |
-| `SMADNAQueryProcessor.ini` | Created in `DNA\` | Points the DNA Query Processor to both the OpCon connection file and the Oracle connection file. |
+| `SMADNAQueryProcessor.ini` | Created in `DNA\` | Points the DNA Query Processor to the Oracle connection file, and optionally sets how it validates the OpCon database certificate. |
 | `SMARunDNAJob.ini` | Created where `SMARunDNAJob.exe` is installed | Controls all aspects of DNA job execution — Oracle connection, job monitoring, output handling, and logging. |
 
 ## Configuration steps
