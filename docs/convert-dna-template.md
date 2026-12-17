@@ -108,7 +108,7 @@ The following settings in `SMAConvertDNATemplate.ini` are not shown on the confi
 | `[Job Defaults]` | `JobCommand` | For Windows jobs: the command placed before each job's generated SMARunDNAJob arguments. For example: `"[[PathSMADNA]]\SMARunDNAJob.exe" -ConfigFile=[[PathSMADNAConfig]]\SMARunDNAJob.ini`. Both global properties are described under [Install the Fiserv DNA job sub-type](./installation/fiserv-dna-subtype.md). |
 | `[Job Defaults]` | `JobWorkingDirectory` | For Windows jobs: the working directory for each job. Using a Global Property is recommended. |
 | `[Skip APPL]` | `SkipAPPL1`, `SkipAPPL2`, … | APPL names to leave out of the conversion. |
-| `[Parameter Substitutions]` | `Substitution1`, `Substitution2`, … | The substitutions shown on the **Parameter Substitutions** tab, each in the form `<mask>|||<replacement>|||`. |
+| `[Parameter Substitutions]` | `Substitution1`, `Substitution2`, … | The substitutions shown on the **Parameter Substitutions** tab, each in the form `MASK\|\|\|REPLACEMENT\|\|\|`, where `MASK` is the **Mask** and `REPLACEMENT` is the **Desired String**. |
 
 ## Convert APPLs to OpCon jobs
 
