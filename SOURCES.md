@@ -50,7 +50,9 @@ check does that.
 Rewritten by each weekly full check: doc-impacting changes on `develop` that no release
 contains yet. Early warning for writers, not documentation.
 
-*None recorded yet.*
+2026-12-17 (develop at `c3512ea`, one commit past 26.0.1): no doc-impacting changes.
+
+- CON-3112: CI pull-request vulnerability check. No doc impact.
 
 ## Delta history
 
@@ -63,10 +65,25 @@ changed and the tickets behind them, and the tickets judged to have no doc impac
 
 What the released product has that no page documents yet. Rewritten by each coverage check (weekly full check, or `--backfill`).
 
-_No coverage check has run yet._
+2026-12-17 at 26.0.1: 139 items inventoried, 133 covered, 16 written this run, 6 still missing.
+
+Inventory: SMARunDNAJob.ini settings (42), SMAOracleConnection.ini (6), SMADNAQueryProcessor.ini (2),
+SMAConvertDNATemplate.ini settings and configuration-window fields (32), SMARunDNAJob command-line
+switches (25), SMAConvertDNATemplate `-ConfigFile` (1), SMADNAQueryProcessor test switch (1), exit
+codes (6), files written or read (8), programs and components (4), platforms and prerequisites (3),
+Fiserv DNA sub-type tabs and fields (9).
+
+Still missing:
+
+- SMAConvertDNATemplate.ini `[General] DirectoryForXMLFiles`: still required at startup but unused since 26.0.1. Held back pending a human decision (see the 2026-12-17 run report). Page: `docs/convert-dna-template.md`.
+- SMAConvertDNATemplate.ini `[General] ShowCommandPrefix`: prefix shown by **Show or Update Command Line**. Page: `docs/convert-dna-template.md`.
+- SMAConvertDNATemplate.ini `[SQRT Parameters] SQTDatabase`: fallback when `OracleDatabase` is empty. Page: `docs/convert-dna-template.md`.
+- SMADNAQueryProcessor `TESTDATA=<path>` test switch. Page: `docs/configuration/sma-dna-query-server.md` (as a test option).
+- DNA Query Processor log file `dna.log`: its folder is set by a shared library and was not established. Page: `docs/reference/troubleshooting-tips.md`.
+- Fiserv DNA sub-type **File Loader** tab fields (**File Name**, **File Batch Count**, **File Record Count**, **Credits**, **Debits**, **File Number**) and how they map to `-FileLoad` and the `-FL*` arguments. Page: `docs/overview/fiserv-dna-subtype.md`.
 
 ## Full-check history
 
 Newest first. One line per weekly full check, even when nothing was wrong.
 
-*None yet.*
+- 2026-12-17 at 26.0.1: 23 pages checked, 15 corrected.
