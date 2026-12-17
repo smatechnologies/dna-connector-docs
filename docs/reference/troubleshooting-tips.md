@@ -20,7 +20,7 @@ This page provides solutions to common issues encountered when installing, confi
 
 To unblock the connector files, complete the following steps:
 
-1. Right-select the file and select **Properties**.
+1. Right-click the file and select **Properties**.
 2. In the **Properties** dialog, verify whether the file is blocked by Windows.
 3. If the file is blocked, select **Unblock**, then select **OK**.
 4. Repeat for each file in the extracted connector package.
@@ -59,13 +59,14 @@ You may also need to open Enterprise Manager as an administrator the first time 
 
 **Issue: The DNA Query Processor cannot connect to OpCon or Oracle.**
 
-Verify that `SMADNAQueryProcessor.ini` has the correct paths for both `opcondatfile` and `oracleconnfile`. The paths must be absolute and the files must exist at those locations.
+Verify that `SMADNAQueryProcessor.ini` is in the same directory as `SMADNAQueryProcessor.exe` and that its `oracleconnfile` setting has the correct path. The path must be absolute and the file must exist at that location.
 
 Example of a correct configuration:
 ```
-opcondatfile=C:\ProgramData\opconxps\DNA\SMAODBCConfiguration.dat
 oracleconnfile=C:\ProgramData\opconxps\DNA\SMAOracleConnection.ini
 ```
+
+If the connection to the OpCon database fails with the message "The certificate chain was issued by an authority that is not trusted", the OpCon SQL Server presents a self-signed or untrusted certificate. Install a trusted certificate on the SQL Server, or set `TrustServerCertificate=True` in `SMADNAQueryProcessor.ini`. See [Configure the DNA Query Server](../configuration/sma-dna-query-server.md).
 
 If a new Oracle connection file is needed, create `SMAOracleConnection.ini` with the following contents:
 ```
@@ -90,12 +91,12 @@ Verify the following:
 
 1. Confirm `Program2Execute` in `SMARunDNAJob.ini` points to the correct path for `sqrwt.exe` or `sqrt.exe`.
 2. Confirm the APPL name or APPL number specified on the command line exists in the Fiserv DNA database.
-3. Check the SMARunDNAJob log file (in the same directory as `SMARunDNAJob.exe`, named after the APPL) for the specific error message.
+3. Check the SMARunDNAJob log file (in the `Log` folder of the directory where `SMARunDNAJob.exe` is installed, with a name that starts with the APPL name) for the specific error message.
 4. Confirm ODAC is installed and the ODAC version matches the Oracle client version on the machine.
 
 **Issue: Oracle session monitoring reports the job as lost before the job finishes.**
 
-If SMARunDNAJob fails jobs that are still running in DNA, the `LostSessionTimeoutSeconds` value may be too short, or the `MachineName` setting may not match the `TERMINAL` field in the Oracle `V$SESSION` table.
+If SMARunDNAJob fails jobs that are still running in DNA, the `LostSessionTimeoutSeconds` value may be too short, or the `MachineName` setting may not match the `TERMINAL` or `MACHINE` field in the Oracle `V$SESSION` table.
 
 To diagnose:
 
@@ -107,7 +108,7 @@ To diagnose:
 
 **Q: Where are the SMARunDNAJob log files located?**
 
-A: Log files are written to the directory where `SMARunDNAJob.exe` is installed, using the APPL name as the base file name. The `DaysOfLogFilesToKeep` setting in `SMARunDNAJob.ini` controls how long log files are retained.
+A: Log files are written to the `Log` folder of the directory where `SMARunDNAJob.exe` is installed, using the APPL name as the base file name. The `DaysOfLogFilesToKeep` setting in `SMARunDNAJob.ini` controls how long log files are retained.
 
 **Q: How do I determine what caused a DNA job to fail?**
 

@@ -19,21 +19,21 @@ SMARunDNAJob accepts command-line arguments that override or supplement the sett
 | Option | Required | Description |
 |---|---|---|
 | `-ConfigFile` | No | Path and name of the configuration file to use. If not specified, SMARunDNAJob uses `SMARunDNAJob.ini` in the same directory as `SMARunDNAJob.exe`. Prefix the path with `.\` to indicate the current directory. |
-| `-ApplName` | Either `-ApplName` or `-ApplNumber` | APPL name for the SQT. Used as the base name for the log file. |
-| `-ApplNumber` | Either `-ApplName` or `-ApplNumber` | APPL number. When specified, SMARunDNAJob uses this number directly instead of performing a database lookup. Some APPLs have multiple APPL numbers; specifying the number on the command line ensures the correct one is used. |
+| `-ApplName` | Yes | APPL name for the SQT. Used as the base name for the log file. SMARunDNAJob looks up the APPL by this name unless `-ApplNumber` is also specified. |
+| `-ApplNumber` | No | APPL number. When specified, SMARunDNAJob looks up the APPL by this number instead of by name. Some APPLs have multiple APPL numbers; specifying the number on the command line ensures the correct one is used. |
 | `-CreateFolderWithEDandQN` | No | Path to which the effective date and queue number are appended. SMARunDNAJob creates the resulting directory structure. The root directory must already exist. |
 | `-CycleCodeNotRequired` | No | Allows a job with defined cycle codes in the database to run without any cycle codes specified on the command line. No value is required — specify `-CycleCodeNotRequired` alone. Has no effect if the job has no cycle codes. |
-| `-EffectiveDate` | No | Effective date for the DNA job. Must be in `YYYY/MM/DD` format. If not specified, SMARunDNAJob retrieves the effective date from the `PDAT` field in the `BANKOPTION` table. |
-| `-EffectiveDateOffset` | No | A positive or negative integer added to the effective date. |
+| `-EffectiveDate` | No | Effective date for the DNA job, in `YYYY/MM/DD` or `YYYY-MM-DD` format. Starting with version 26.0.1, the value must be a valid calendar date. If not specified, SMARunDNAJob retrieves the effective date from the `PDAT` field in the `BANKOPTION` table. |
+| `-EffectiveDateOffset` | No | A whole number from -365 to 365 added to the effective date. |
 | `-FileLoad` | No | Indicates a FileLoad job. Format: `-FileLoad="filename"`. When specified, you must also supply the FileLoad arguments listed below. |
 | `-FLBatchCount` | Required with `-FileLoad` | Name of the OpCon property to store the batch count from the file load. |
 | `-FLRecordCount` | Required with `-FileLoad` | Name of the OpCon property to store the record count. |
 | `-FLCredits` | Required with `-FileLoad` | Name of the OpCon property to store the credits. |
 | `-FLDebits` | Required with `-FileLoad` | Name of the OpCon property to store the debits. |
 | `-FLFileNum` | Required with `-FileLoad` | Name of the OpCon property to store the file number. |
-| `-MaxSecondsToExecute` | No | Maximum seconds to allow SQRWT to run. SMARunDNAJob prints an error and exits if SQRWT has not finished within this time. If not specified, there is no maximum. |
-| `-C1`…`-C99` | No | Cycle codes for the DNA job. Format: `-C1="EOM"`. Multiple cycle codes can be specified. |
-| `-P1`…`-P99` | No | Parameter values for the DNA job. See [Parameter format](#parameter-format) below. |
+| `-MaxSecondsToExecute` | No | Maximum seconds, as a whole number, to allow SQRWT to run. SMARunDNAJob logs an error and the job fails if SQRWT has not finished within this time. If not specified, there is no maximum. |
+| `-C1`…`-C99` | No | Cycle codes for the DNA job. Format: `-C1="EOM"`. Multiple cycle codes can be specified, and each must be valid for the job. If the job has cycle codes defined in the database, at least one is required unless `-CycleCodeNotRequired` is specified. |
+| `-P1`…`-P99` | No | Parameter values for the DNA job. Each parameter code must be valid for the job. A required parameter that has no default value in the database must be specified. See [Parameter format](#parameter-format) below. |
 | `-Property4EffectiveDate` | No | Name of the OpCon property in which to save the effective date for later reference. |
 | `-Property4QueueID` | No | Name of the OpCon property in which to save the queue ID for later reference. |
 | `-PVSeparator` | No | Alternate separator character to use in parameter specifications instead of the vertical pipe (`\|`). |
@@ -46,6 +46,7 @@ SMARunDNAJob accepts command-line arguments that override or supplement the sett
 | `0` | Job completed successfully. |
 | `1` | Job failed. Check the SMARunDNAJob log file for details. |
 | `5001` | File-load job completed with `TBL` (partial load) status. The file was processed but did not reach full `LOAD` status. Review the DNA job output to determine whether the partial load is acceptable. |
+| Any other value | The exit code returned by SQRWT, or by the program named in `AdditionalErrorCheckPath` when it runs, is passed through unchanged. |
 
 ## Test and debug options
 
@@ -106,7 +107,7 @@ A vertical pipe (`|`) separates the parameter code from its value. Optional fiel
 
 **Q: What happens if I specify both `-ApplName` and `-ApplNumber`?**
 
-A: Both can be specified; `-ApplNumber` takes precedence for database lookups. `-ApplName` is still used for the log file name.
+A: `-ApplNumber` takes precedence for the database lookup, and the APPL name stored in the database for that number is used for the job. `-ApplName` is still required and is used for the log file name.
 
 **Q: Can I use a property token for the effective date?**
 

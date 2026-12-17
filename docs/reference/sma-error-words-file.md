@@ -12,7 +12,7 @@ tags:
 
 ## What is it?
 
-The `SMAErrorWordsFile.txt` file contains regular expressions that SMARunDNAJob evaluates against rows in the Fiserv DNA error table (`QUEAPPLERROR`). Any row matching an expression in the `[Error Masks]` section causes the job to be marked as failed, unless the row first matches an expression in the `[Ignore Masks]` section.
+The `SMAErrorWordsFile.txt` file contains regular expressions that SMARunDNAJob evaluates against rows in the Fiserv DNA error table (`QUEAPPLERROR`). Each expression is tested against the row's activity error message and its Oracle error message. Any row matching an expression in the `[Error Masks]` section causes the job to be marked as failed, unless the row first matches an expression in the `[Ignore Masks]` section.
 
 Configure the path to this file using the `ErrorWordsFile` setting in `SMARunDNAJob.ini` or the `-ErrorWordsFile` command-line argument.
 
@@ -25,7 +25,14 @@ The file has two sections:
 | `[Error Masks]` | Regular expressions. A row in `QUEAPPLERROR` matching any of these expressions causes the job to fail, regardless of the `MSQUERRThreshold` setting. |
 | `[Ignore Masks]` | Regular expressions. A row matching any of these expressions is discarded immediately and does not count toward the error threshold or trigger error mask evaluation. |
 
-Each line in a section is a separate regular expression. Separate multiple expressions on the same line with a vertical pipe (`|`). Each line must end with a vertical pipe.
+Each line in a section is a separate regular expression. In the `[Error Masks]` section, you can put several expressions on one line by separating them with a vertical pipe (`|`); a pipe inside parentheses, inside square brackets, or escaped as `\|` is part of the expression. In the `[Ignore Masks]` section, each line is one expression. Blank lines and lines that start with `#` are ignored.
+
+SMARunDNAJob reads the file when a job starts. Starting with version 26.0.1, the job fails with exit code `1` before the DNA job is submitted if the file contains any of the following:
+
+- A section heading other than `[Error Masks]` or `[Ignore Masks]`
+- An expression before the first section heading
+- An expression that is not a valid regular expression
+- An expression that matches an empty string, and so would match every message
 
 ## Example file
 
