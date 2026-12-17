@@ -50,7 +50,9 @@ check does that.
 Rewritten by each weekly full check: doc-impacting changes on `develop` that no release
 contains yet. Early warning for writers, not documentation.
 
-*None recorded yet.*
+As of 2026-12-17 (`26.0.1..origin/develop`, 1 commit): no doc-impacting changes.
+
+- CON-3112: adds a vulnerability check to pull-request CI. Build only; no page affected.
 
 ## Delta history
 
@@ -63,10 +65,31 @@ changed and the tickets behind them, and the tickets judged to have no doc impac
 
 What the released product has that no page documents yet. Rewritten by each coverage check (weekly full check, or `--backfill`).
 
-_No coverage check has run yet._
+2026-12-17 at 26.0.1: 164 items inventoried, 162 covered, 38 written this run, 2 still missing.
+
+Inventoried: SMARunDNAJob.ini settings (42), SMAOracleConnection.ini (6),
+SMADNAQueryProcessor.ini (3), SMARunDNAJob command-line switches (25), environment
+variables a customer sets (1), exit codes (5), files read or written (13), programs shipped
+(4), platform prerequisites (2), Fiserv DNA sub-type screen fields (25), SMAConvertDNATemplate
+screen fields and INI-only settings (38).
+
+Written this run: the sub-type's actual fields and tabs, the Convert DNA Template screens and
+INI-only settings, TrustServerCertificate, the Oracle connection Timeout, the
+`[[ApplNumber]]`/`[[ApplName]]` tokens, Distribution Ticket file contents and the `$JOB:ADD`
+event, the `Queue#<number>` job status text, property initialisation, the query processor's
+exit codes, error words file validation, and how the environment file forms SQRWT's
+environment.
+
+Still missing:
+
+- DNA Query Processor log file `dna.log`: its folder is decided by a shared library outside
+  this repo, so its location cannot be confirmed from source. Belongs on
+  `reference/troubleshooting-tips.md`.
+- SMAConvertDNATemplate.ini `[SQRT Parameters]` `SQTDatabase`, read when `OracleDatabase` is
+  empty. Belongs on `convert-dna-template.md` (low importance).
 
 ## Full-check history
 
 Newest first. One line per weekly full check, even when nothing was wrong.
 
-*None yet.*
+- 2026-12-17 at 26.0.1: 23 pages checked, 16 corrected.
