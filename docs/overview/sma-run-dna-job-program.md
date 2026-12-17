@@ -62,13 +62,14 @@ SMARunDNAJob requires the following to run DNA jobs:
 SMARunDNAJob reads its settings from `SMARunDNAJob.ini` and connects to the Fiserv DNA Oracle database using the Oracle connection file (`SMAOracleConnection.ini`). It then carries out the following steps:
 
 1. Maps any drives defined in `SMARunDNAJob.ini`, then checks that the directories it needs exist, including the report destinations.
-2. Looks up the APPL and builds the job's parameters and cycle codes.
-3. Creates the queue rows for the job in the Fiserv DNA database: a `QUEAPPL` row, a `QUE` row with status `RQST`, a `QUEAPPLPARAM` row for each parameter, a `QUEAPPLACCTCYCLE` row for each cycle code, and a `QUEAPPLHIST` row.
-4. Writes the SQT response file.
-5. Runs the program named by `Program2Execute` (`sqrwt.exe`) as a child process and waits for it to exit, checking the Oracle session every 10 seconds while it runs.
-6. Evaluates the error rows in `QUEAPPLERROR`, then sets `COMPLETEDATETIME` on the `QUE` row and `STOPDATETIME` on the `QUEAPPLHIST` row.
-7. If the job has not failed, runs the program named by `AdditionalErrorCheckPath`, if one is set.
-8. Copies the output files to the report destinations. If the job has not failed, sets the effective date and queue ID properties named on the command line.
+2. Looks up the APPL, works out the effective date, and gets a queue number from the Fiserv DNA database.
+3. Sends the queue number to OpCon as the job's status text, for example `Queue#12345`, and sets each OpCon property named on the command line to `0`.
+4. Writes the SQT response file, and builds and checks the job's parameters and cycle codes.
+5. Creates the queue rows for the job in the Fiserv DNA database: a `QUEAPPL` row, a `QUE` row with status `RQST`, a `QUEAPPLPARAM` row for each parameter, a `QUEAPPLACCTCYCLE` row for each cycle code, and a `QUEAPPLHIST` row.
+6. Runs the program named by `Program2Execute` (`sqrwt.exe`) as a child process and waits for it to exit, checking the Oracle session every 10 seconds while it runs.
+7. Evaluates the error rows in `QUEAPPLERROR`, then sets `COMPLETEDATETIME` on the `QUE` row and `STOPDATETIME` on the `QUEAPPLHIST` row.
+8. If the job has not failed, runs the program named by `AdditionalErrorCheckPath`, if one is set.
+9. Copies the output files to the report destinations. If the job has not failed, sets the effective date and queue ID properties named on the command line.
 
 :::info Note
 

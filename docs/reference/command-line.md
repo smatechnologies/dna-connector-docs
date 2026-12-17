@@ -34,8 +34,8 @@ SMARunDNAJob accepts command-line arguments that override or supplement the sett
 | `-MaxSecondsToExecute` | No | Maximum seconds to allow SQRWT to run, as a whole number. If SQRWT has not finished within this time, SMARunDNAJob stops SQRWT and any processes it started, and ends the job with exit code `1` and `ERROR: Exceeded maximum run time.` If not specified, there is no maximum. |
 | `-C1`…`-C99` | No | Cycle codes for the DNA job. Format: `-C1="EOM"`. Multiple cycle codes can be specified. |
 | `-P1`…`-P99` | No | Parameter values for the DNA job. See [Parameter format](#parameter-format) below. |
-| `-Property4EffectiveDate` | No | Name of the OpCon property in which to save the effective date for later reference. |
-| `-Property4QueueID` | No | Name of the OpCon property in which to save the queue ID for later reference. |
+| `-Property4EffectiveDate` | No | Name of the OpCon property in which to save the effective date, in `YYYYMMDD` format, for later reference. SMARunDNAJob sets the property to `0` when the job starts and to the effective date when the job completes successfully. |
+| `-Property4QueueID` | No | Name of the OpCon property in which to save the queue ID for later reference. SMARunDNAJob sets the property to `0` when the job starts and to the queue ID when the job completes successfully. |
 | `-PVSeparator` | No | Alternate separator character to use in parameter specifications instead of the vertical pipe (`\|`). |
 | `-UseBusinessDate` | No | Instructs SMARunDNAJob to look up the business date in the `BANKORGYEARMONTHDAY` table using the effective date. Requires `-EffectiveDate`. If `-EffectiveDateOffset` is also set, the offset is applied in business days. |
 
