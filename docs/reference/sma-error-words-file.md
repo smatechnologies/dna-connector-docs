@@ -12,7 +12,7 @@ tags:
 
 ## What is it?
 
-The `SMAErrorWordsFile.txt` file contains regular expressions that SMARunDNAJob evaluates against rows in the Fiserv DNA error table (`QUEAPPLERROR`). Any row matching an expression in the `[Error Masks]` section causes the job to be marked as failed, unless the row first matches an expression in the `[Ignore Masks]` section.
+The `SMAErrorWordsFile.txt` file contains regular expressions that SMARunDNAJob evaluates against rows in the Fiserv DNA error table (`QUEAPPLERROR`). Each expression is tested separately against the activity error message and the Oracle error message of each row. Any row matching an expression in the `[Error Masks]` section causes the job to be marked as failed, unless the row first matches an expression in the `[Ignore Masks]` section.
 
 Configure the path to this file using the `ErrorWordsFile` setting in `SMARunDNAJob.ini` or the `-ErrorWordsFile` command-line argument.
 
@@ -25,20 +25,21 @@ The file has two sections:
 | `[Error Masks]` | Regular expressions. A row in `QUEAPPLERROR` matching any of these expressions causes the job to fail, regardless of the `MSQUERRThreshold` setting. |
 | `[Ignore Masks]` | Regular expressions. A row matching any of these expressions is discarded immediately and does not count toward the error threshold or trigger error mask evaluation. |
 
-Each line in a section is a separate regular expression.
+Each line in a section is a separate regular expression. Expressions are case-sensitive. Blank lines and lines that start with `#` are skipped, and spaces at the start and end of a line are ignored. Section headings are not case-sensitive.
 
 The two sections are not parsed the same way:
 
-* In `[Error Masks]`, a line is split on the vertical pipe (`|`), so one line can hold several expressions.
+* In `[Error Masks]`, a line is split on a vertical pipe (`|`), so one line can hold several expressions. A pipe inside parentheses or square brackets, or escaped as `\|`, does not split the line. An empty expression, such as the one after a trailing pipe, is skipped.
 * In `[Ignore Masks]`, the whole line is treated as a single expression and is not split.
 
-:::caution
+SMARunDNAJob checks the file when it reads its configuration, before it runs the job. It reports an error that gives the line number, and exits, when the file has:
 
-Do not end a line with a vertical pipe. In `[Error Masks]` a trailing pipe adds an empty
-expression, and in `[Ignore Masks]` a trailing pipe makes the expression match every row,
-so every error is ignored and the job never fails on error content (CON-2507).
+* A section heading other than `[Error Masks]` or `[Ignore Masks]`
+* An expression before the first section heading
+* An expression that is not a valid regular expression
+* An expression that matches an empty string, because it would match every message
 
-:::
+If the file contains no expressions at all, SMARunDNAJob writes a warning to the log and continues.
 
 ## Example file
 

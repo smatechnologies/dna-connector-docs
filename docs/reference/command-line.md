@@ -23,7 +23,7 @@ SMARunDNAJob accepts command-line arguments that override or supplement the sett
 | `-ApplNumber` | No | APPL number. SMARunDNAJob looks the APPL up by this number in the `APPL` table and the job fails if no row is found. The SQT file name comes from the `APPLNAME` of that row, replacing the value of `-ApplName`; the log file is still named after `-ApplName`. Some APPLs have multiple APPL numbers; specifying the number ensures the correct one is used. |
 | `-CreateFolderWithEDandQN` | No | Path to which the effective date and queue number are appended. SMARunDNAJob creates the resulting directory structure. The root directory must already exist. |
 | `-CycleCodeNotRequired` | No | Allows a job with defined cycle codes in the database to run without any cycle codes specified on the command line. No value is required — specify `-CycleCodeNotRequired` alone. Has no effect if the job has no cycle codes. |
-| `-EffectiveDate` | No | Effective date for the DNA job. Specify it in `YYYY/MM/DD` format. If not specified, SMARunDNAJob retrieves the effective date from the `PDAT` field in the `BANKOPTION` table. See the note below on how the value is validated. |
+| `-EffectiveDate` | No | Effective date for the DNA job, in `YYYY/MM/DD` or `YYYY-MM-DD` format. SMARunDNAJob checks that the value is a real date in one of these formats before it connects to Oracle, and exits with `ERROR: Invalid EffectiveDate, expecting yyyy-MM-dd or yyyy/MM/dd` if it is not. If not specified, SMARunDNAJob retrieves the effective date from the `PDAT` field in the `BANKOPTION` table. |
 | `-EffectiveDateOffset` | No | A positive or negative integer added to the effective date. |
 | `-FileLoad` | No | Indicates a FileLoad job. Format: `-FileLoad="filename"`. When specified, you must also supply the FileLoad arguments listed below. |
 | `-FLBatchCount` | Required with `-FileLoad` | Name of the OpCon property to store the batch count from the file load. |
@@ -31,23 +31,13 @@ SMARunDNAJob accepts command-line arguments that override or supplement the sett
 | `-FLCredits` | Required with `-FileLoad` | Name of the OpCon property to store the credits. |
 | `-FLDebits` | Required with `-FileLoad` | Name of the OpCon property to store the debits. |
 | `-FLFileNum` | Required with `-FileLoad` | Name of the OpCon property to store the file number. |
-| `-MaxSecondsToExecute` | No | Maximum seconds to allow SQRWT to run. If SQRWT has not finished within this time, SMARunDNAJob stops SQRWT and ends the job with `ERROR: Exceeded maximum run time.` The program does not shut down cleanly in this case (CON-2502), so treat the log file as the record of what happened and confirm in Fiserv DNA whether the job left work behind. If not specified, there is no maximum. |
+| `-MaxSecondsToExecute` | No | Maximum seconds to allow SQRWT to run, as a whole number. If SQRWT has not finished within this time, SMARunDNAJob stops SQRWT and any processes it started, and ends the job with exit code `1` and `ERROR: Exceeded maximum run time.` If not specified, there is no maximum. |
 | `-C1`…`-C99` | No | Cycle codes for the DNA job. Format: `-C1="EOM"`. Multiple cycle codes can be specified. |
 | `-P1`…`-P99` | No | Parameter values for the DNA job. See [Parameter format](#parameter-format) below. |
 | `-Property4EffectiveDate` | No | Name of the OpCon property in which to save the effective date for later reference. |
 | `-Property4QueueID` | No | Name of the OpCon property in which to save the queue ID for later reference. |
 | `-PVSeparator` | No | Alternate separator character to use in parameter specifications instead of the vertical pipe (`\|`). |
 | `-UseBusinessDate` | No | Instructs SMARunDNAJob to look up the business date in the `BANKORGYEARMONTHDAY` table using the effective date. Requires `-EffectiveDate`. If `-EffectiveDateOffset` is also set, the offset is applied in business days. |
-
-:::info Note
-
-SMARunDNAJob checks only that `-EffectiveDate` is exactly 10 characters long. It does not
-check that the value is a date or that it uses a particular layout, so a wrong but
-10-character value is accepted here and fails later, in Fiserv DNA or in SQRWT. The error
-text for a value of the wrong length names a different layout than this page
-(`ERROR: Invalid EffectiveDate, expecting yyyy-MM-dd`); that inconsistency is CON-2509.
-
-:::
 
 ## Exit codes
 
@@ -56,13 +46,13 @@ SMARunDNAJob sets the following exit codes itself:
 | Code | Meaning |
 |---|---|
 | `0` | Job completed successfully. |
-| `1` | Job failed. Check the SMARunDNAJob log file for details. |
+| `1` | Job failed. Check the SMARunDNAJob log file for details. This includes a run stopped by `-MaxSecondsToExecute` or the lost-session timeout, and an output file that could not be copied to its destination. |
 | `5001` | File-load job completed with `TBL` (partial load) status. The file was processed but did not reach full `LOAD` status. Review the DNA job output to determine whether the partial load is acceptable. |
 
 These are not the only codes SMARunDNAJob can return. When SQRWT runs, its exit code
 becomes SMARunDNAJob's exit code, and the exit code of the program named by
-`AdditionalErrorCheckPath` is returned the same way. A value of `-532462766` has also been
-seen (CON-2513).
+`AdditionalErrorCheckPath` is returned the same way. If SQRWT or the additional error check
+program cannot be started, SMARunDNAJob exits with `1`.
 
 :::caution
 
@@ -97,8 +87,8 @@ A vertical pipe (`|`) separates the parameter code from its value. Optional fiel
 |---|---|---|
 | 1 | Parameter code | Any valid DNA parameter code |
 | 2 | Value | The parameter value, or `NULL` for a database null |
-| 3 (optional) | Action | `B` = convert to business date; `O` = calendar offset |
-| 4 (optional) | Offset | Integer from -365 to 365. Applied in business days if field 3 is `B`; in calendar days if field 3 is `O`. |
+| 3 (optional) | Action | `B` = convert to business date; `O` = calendar offset. Any other value ends the program. |
+| 4 (optional) | Offset | Integer from -365 to 365. Applied in business days if field 3 is `B`; in calendar days if field 3 is `O`. If field 3 is set and field 4 is left out, the offset is `0`. |
 | 5 (optional) | Date format override | Overrides `DefaultParameterDateFormat` for this parameter. |
 
 ### Parameter examples
@@ -113,6 +103,9 @@ A vertical pipe (`|`) separates the parameter code from its value. Optional fiel
 # NULL value
 -P1="SD|NULL"
 
+# Business date with no offset
+-P1="SD|20130327|B"
+
 # Business date with offset of -1 business day
 -P1="SD|20130327|B|-1"
 
@@ -123,13 +116,10 @@ A vertical pipe (`|`) separates the parameter code from its value. Optional fiel
 -P1="SD|20130327|O|-1|MM-dd-yy"
 ```
 
-:::caution
-
-Always supply the offset in field 4 when field 3 is `B` or `O`. An action with no offset,
-such as `-P1="SD|20130327|B"`, ends the program rather than being treated as an offset of
-zero (CON-2508).
-
-:::
+When field 3 is `B` or `O`, the value in field 2 must be a date. SMARunDNAJob accepts a
+date in the machine's regional date format, or in `YYYYMMDD`, `YYYY/MM/DD` or `YYYY-MM-DD`
+format. It exits with an error that names the parameter if the value is not a date it
+recognizes.
 
 ## FAQs
 
