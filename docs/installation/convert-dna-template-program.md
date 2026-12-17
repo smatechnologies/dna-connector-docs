@@ -12,18 +12,17 @@ tags:
 
 ## What is it?
 
-The Convert DNA Template program (`SMAConvertDNATemplate.exe`) imports existing Fiserv DNA templates into OpCon as schedules and jobs. Install it on any machine that can connect to the Fiserv DNA Oracle database to generate the JSon files for opCon Rest-API processing.
+The Convert DNA Template program (`SMAConvertDNATemplate.exe`) imports existing Fiserv DNA templates into OpCon as schedules and jobs. Starting with version 26.0.1, it creates them through the OpCon REST API. Install it on any machine that can connect to both the Fiserv DNA Oracle database and the OpCon REST API.
 
 ## Prerequisites
 
 - The machine has network access to the Fiserv DNA Oracle database.
-- .NET Framework 4.7 is installed on the machine.
-
+- The machine has network access to the OpCon REST API.
+- You have an OpCon application token for the REST API.
+- .NET Framework 4.8 is installed on the machine.
 
 ## Install the Convert DNA Template program
 
-To install the Convert DNA Template program, complete the following steps:
-
-1. Copy `SMAConvertDNATemplate.exe` and its supporting files to the directory where the program will run and connect to the Fiserv DNA Oracle database. For example: `C:\SMADNA`.
+Copy the contents of the `SMAConvertDNATemplate` folder of the connector package, including `SMAConvertDNATemplate.exe` and `SMAConvertDNATemplate.ini`, to the directory where the program will run. For example: `C:\SMADNA`.
 
 After installation, proceed to [Convert DNA Template usage](../convert-dna-template.md) to configure and run the program.
