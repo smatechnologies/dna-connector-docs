@@ -113,7 +113,7 @@ The following settings in `SMAConvertDNATemplate.ini` have no field in the confi
 | `[Job Defaults]` | `JobCommand` | Used when **JobType** is **Windows**. The start of each job's command line, for example `"[[PathSMADNA]]\SMARunDNAJob.exe" -ConfigFile=[[PathSMADNAConfig]]\SMARunDNAJob.ini`. The program adds the `-ApplName`, `-ApplNumber`, `-P` and `-C` arguments for each APPL. Both global properties are described under [Install the Fiserv DNA job sub-type](./installation/fiserv-dna-subtype.md). |
 | `[Job Defaults]` | `JobWorkingDirectory` | Used when **JobType** is **Windows**. The working directory for each job. |
 | `[Skip APPL]` | `SkipAPPL1`, `SkipAPPL2`, … | APPL names to leave out of the conversion. An APPL with one of these names is not converted to a job. |
-| `[Parameter Substitutions]` | `Substitution1`, `Substitution2`, … | Parameter substitutions, in the form `<mask>|||<desired string>|||`. The **Parameter Substitutions** tab edits these settings. |
+| `[Parameter Substitutions]` | `Substitution1`, `Substitution2`, … | Parameter substitutions, in the form `MASK\|\|\|DESIRED\|\|\|`, where `MASK` is the mask and `DESIRED` is the desired string. The **Parameter Substitutions** tab edits these settings. |
 
 Windows jobs are created to run under the service account with normal priority, and to fail when the exit code is not `0`.
 
