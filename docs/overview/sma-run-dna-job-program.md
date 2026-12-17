@@ -28,8 +28,8 @@ SMARunDNAJob sets the following exit codes itself:
 
 These are not the only codes the program can return. When SQRWT runs, SMARunDNAJob adopts
 SQRWT's own exit code as its own, and the additional error check program's exit code is
-returned the same way. A value of `-532462766` has also been seen. Treat any code other
-than `0` and `5001` as a failure, and read the log file to find out what failed.
+returned the same way. Treat any code other than `0` and `5001` as a failure, and read the
+log file to find out what failed.
 
 :::caution
 
@@ -47,6 +47,8 @@ When the file-load job completes, DNA reports one of two statuses:
 - **LOAD** — The file was fully loaded. SMARunDNAJob exits with code `0`.
 - **TBL** — The file was partially loaded (table load only). SMARunDNAJob exits with code `5001`.
 
+Any other status ends the job with exit code `1` and `ERROR: FileLoad did not load the file successfully`.
+
 See [Command-line options](../reference/command-line.md) for the `-FileLoad` and related arguments.
 
 ## How it works
@@ -59,11 +61,14 @@ SMARunDNAJob requires the following to run DNA jobs:
 
 SMARunDNAJob reads its settings from `SMARunDNAJob.ini` and connects to the Fiserv DNA Oracle database using the Oracle connection file (`SMAOracleConnection.ini`). It then carries out the following steps:
 
-1. Looks up the APPL and builds the job's parameters and cycle codes.
-2. Creates the queue rows for the job in the Fiserv DNA database: a `QUEAPPL` row, a `QUE` row with status `RQST`, a `QUEAPPLPARAM` row for each parameter, a `QUEAPPLACCTCYCLE` row for each cycle code, and a `QUEAPPLHIST` row.
-3. Writes the SQT response file.
-4. Runs the program named by `Program2Execute` (`sqrwt.exe`) as a child process and waits for it to exit, checking the Oracle session every 10 seconds while it runs.
-5. Sets `COMPLETEDATETIME` on the `QUE` row and `STOPDATETIME` on the `QUEAPPLHIST` row, then evaluates the error rows in `QUEAPPLERROR`.
+1. Maps any drives defined in `SMARunDNAJob.ini`, then checks that the directories it needs exist, including the report destinations.
+2. Looks up the APPL and builds the job's parameters and cycle codes.
+3. Creates the queue rows for the job in the Fiserv DNA database: a `QUEAPPL` row, a `QUE` row with status `RQST`, a `QUEAPPLPARAM` row for each parameter, a `QUEAPPLACCTCYCLE` row for each cycle code, and a `QUEAPPLHIST` row.
+4. Writes the SQT response file.
+5. Runs the program named by `Program2Execute` (`sqrwt.exe`) as a child process and waits for it to exit, checking the Oracle session every 10 seconds while it runs.
+6. Evaluates the error rows in `QUEAPPLERROR`, then sets `COMPLETEDATETIME` on the `QUE` row and `STOPDATETIME` on the `QUEAPPLHIST` row.
+7. If the job has not failed, runs the program named by `AdditionalErrorCheckPath`, if one is set.
+8. Copies the output files to the report destinations. If the job has not failed, sets the effective date and queue ID properties named on the command line.
 
 :::info Note
 
@@ -79,18 +84,9 @@ For full configuration details, see [SMARunDNAJob program configuration](../conf
 
 **Q: What is enhanced monitoring?**
 
-A: Session monitoring tracks the active Oracle session associated with the running DNA job. SMARunDNAJob queries the Oracle `V$SESSION` or `GV$SESSION` table every 10 seconds while SQRWT runs. If the session cannot be found or is not active for longer than `LostSessionTimeoutSeconds`, SMARunDNAJob reports the job as failed.
+A: Session monitoring tracks the active Oracle session associated with the running DNA job. SMARunDNAJob queries the Oracle `V$SESSION` or `GV$SESSION` table every 10 seconds while SQRWT runs. If the session cannot be found or is not active for longer than `LostSessionTimeoutSeconds`, SMARunDNAJob stops SQRWT and any processes it started, and reports the job as failed.
 
 Monitoring is not optional and cannot be turned off. `LostSessionTimeoutSeconds` is a required setting: if it is missing or empty, the program reports an error and exits. Setting it to `0` turns off the lost-session failure only — the session is still queried every 10 seconds.
-
-:::caution
-
-Set `LostSessionTimeoutSeconds` to `0` or to `10` or higher. Because the countdown advances
-every second but the session is only checked every 10 seconds, a value from `1` to `9`
-expires before the first check can clear it, and every job fails with
-`ERROR: Session appears to have been lost`.
-
-:::
 
 **Q: When should I use `GV$SESSION` instead of `V$SESSION`?**
 

@@ -14,34 +14,77 @@ tags:
 
 The Fiserv DNA job sub-type is a job type embedded within OpCon's Enterprise Manager interface. It allows you to view, add, and edit DNA job details directly within OpCon without switching to a separate tool.
 
-When you create a Windows job in OpCon and select **Fiserv DNA** as the sub-type, the job definition form displays DNA-specific fields organized across two tabs.
+When you create a Windows job in OpCon and select **Fiserv DNA** as the sub-type, the job definition form displays DNA-specific fields. The sub-type builds the `SMARunDNAJob.exe` command line from these fields.
+
+## Job definition fields
+
+The following fields appear above the tabs:
+
+| Field | Description |
+|---|---|
+| **Connector Location** | The name of a global property that contains the location of the connector. Default: `[[PathSMADNA]]`. The sub-type adds `\SMARunDNAJob.exe` to this value. |
+| **User Name** | The Oracle user for running the SQT. Written to the command line as `-SQTUser`. |
+| **Password** | The password of the Oracle user. Written to the command line as `-SQTPassword`. Place the value in an encrypted property. |
+| **JobTypes** | **DNA Job** for a standard DNA job, or **File Loader** for a file-load job. Selecting a job type shows its tab. |
 
 ## Job definition tabs
 
-### Job Details tab
+### DNA Job tab
+
+The **DNA Job** tab contains three tabs.
+
+#### Job Details tab
 
 The **Job Details** tab provides fields for the DNA job's core identifying information:
 
-- **APPL name** — The name of the Fiserv DNA application (APPL) to run.
-- **APPL number** — The numeric identifier for the Fiserv DNA application.
-- **Effective date** — The processing date for the DNA job, in `YYYY/MM/DD` format.
-- **Cycle codes** — One or more Fiserv DNA processing cycle identifiers for the job (for example, `EOM` for end-of-month). Cycle codes correspond to the `-C1` through `-C99` command-line arguments.
-- **Parameters** — DNA job parameters passed to the job at run time. Parameters correspond to the `-P1` through `-P99` command-line arguments and follow the format `PARAMETER_CODE|value`.
+- **Config File Name** — The SMARunDNAJob configuration file. Written to the command line as `-ConfigFile`.
+- **Application Name** — The name of the Fiserv DNA application (APPL) to run. Written to the command line as `-ApplName`.
+- **Application Number** — The numeric identifier for the Fiserv DNA application. Written to the command line as `-ApplNumber` when it is set.
+- **Effective Date** — The processing date for the DNA job, in `yyyy/mm/dd` format. Written to the command line as `-EffectiveDate` when it is set.
+- **Cycle Code Not Required** — When selected, adds `-CycleCodeNotRequired` to the command line.
 
 ![DNA job definition - Job Details tab](../../static/img/dna-job-definition-1.png)
 
-### Job DNA Query tab
+#### Job Parameters tab
 
-The **Job DNA Query** tab lets you query the Fiserv DNA database directly from within OpCon to look up job definitions and auto-populate the job detail fields.
+The **Job Parameters** tab lists DNA job parameters as **Name** and **Value** pairs. Each pair is written to the command line as `-P1`, `-P2` and so on, in the format `PARAMETER_CODE|value`.
+
+#### Job DNA Query tab
+
+The **Job DNA Query** tab lets you query the Fiserv DNA database directly from within OpCon to look up job definitions and auto-populate the job definition fields.
 
 To query the Fiserv DNA database, complete the following steps:
 
-1. Select a template or APPL from the list.
-2. Review the APPL details, including parameter codes, parameter code descriptions, data types, and default database values.
-3. Select the parameters and cycle codes to include in the job.
-4. Select **Add to OpCon** to auto-populate the selected values into the job definition.
+1. Enter a name in **Query Name**.
+2. Select **Query DNA**. The jobs that match are listed in **Query Results**.
+3. Select a job in **Query Results**. Its number, name, parameters and cycle codes are displayed under **Job Details**.
+4. Select the parameters and cycle codes to include in the job.
+5. Select **Add to OpCon**. The selected values are copied into the job definition: the application name and number to the **Job Details** tab, the parameters to the **Job Parameters** tab, and the cycle codes to the **Other** tab as `-C1`, `-C2` and so on. **Config File Name** is set to `[[PathSMADNAConfig]]\SMARunDNAJob.ini`.
 
 ![DNA job definition - Job DNA Query tab](../../static/img/dna-job-definition-2.png)
+
+### File Loader tab
+
+The **File Loader** tab defines a file-load job. It contains two tabs. The first, also labeled **File Loader**, has the **Config File Name**, **Application Name**, **Application Number** and **Effective Date** fields described above (**Application Name** defaults to `PS_FILELOADER`), plus the following fields, each written to the matching command-line argument:
+
+| Field | Argument |
+|---|---|
+| **File Name** | `-FileLoad` |
+| **File Batch Count** | `-FLBatchCount` |
+| **File Record Count** | `-FLRecordCount` |
+| **Credits** | `-FLCredits` |
+| **Debits** | `-FLDebits` |
+| **File Number** | `-FLFileNum` |
+
+The **File Loader Parameters** tab holds the job parameters, in the same way as the **Job Parameters** tab. See [Command-line options](../reference/command-line.md) for what each argument does.
+
+### Other tab
+
+The **Other** tab lists any other command-line arguments as **Name** and **Value** pairs, such as cycle codes (`-C1`) or `-Property4QueueID`. Each pair is written to the command line as `<name>=<value>`.
+
+### Failure Criteria tab
+
+The **Failure Criteria** tab sets how OpCon decides from the exit code whether the job failed. See [Command-line options](../reference/command-line.md#exit-codes) for the exit codes SMARunDNAJob returns.
 
 ## FAQs
 

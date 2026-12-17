@@ -24,7 +24,7 @@ The connector consists of four required components and one optional utility:
 
 ## How it works
 
-When OpCon runs a DNA job, it calls `SMARunDNAJob.exe` with the job's parameters. SMARunDNAJob connects to the Oracle database backing Fiserv DNA, submits the job to the DNA processing queue, and monitors its status until completion. If the job completes without errors, SMARunDNAJob exits with code `0` and OpCon marks the job finished.
+When OpCon runs a DNA job, it calls `SMARunDNAJob.exe` with the job's parameters. SMARunDNAJob connects to the Oracle database backing Fiserv DNA, creates the queue rows for the job, runs SQRWT to carry the job out, and monitors the job's Oracle session until SQRWT exits. If the job completes without errors, SMARunDNAJob exits with code `0` and OpCon marks the job finished.
 
 The DNA Query Processor (`SMADNAQueryProcessor.exe`) handles the communication layer between OpCon's Request Router and the Fiserv DNA Oracle database, allowing the OpCon interface to query DNA job definitions in real time.
 
@@ -32,7 +32,7 @@ The DNA Query Processor (`SMADNAQueryProcessor.exe`) handles the communication l
 
 ### Fiserv DNA job sub-type
 
-Embedded within OpCon's Enterprise Manager interface, the Fiserv DNA job sub-type allows you to view, add, and edit DNA job details. The **Job Details** tab provides fields for the APPL name, APPL number, effective date, and other DNA-specific parameters. The **Job DNA Query** tab lets you query the DNA database for a specific job or an entire list of jobs, and auto-populate job details directly into the OpCon job definition.
+Embedded within OpCon's Enterprise Manager interface, the Fiserv DNA job sub-type allows you to view, add, and edit DNA job details. The **Job Details** tab provides fields for the application name, application number, effective date, and configuration file, and the **Job Parameters** tab holds the DNA job parameters. The **Job DNA Query** tab lets you query the DNA database for a list of jobs or a specific job, and auto-populate job details directly into the OpCon job definition.
 
 ### SMARunDNAJob program
 
@@ -40,7 +40,7 @@ The SMARunDNAJob program has a command-line interface that starts and monitors D
 
 ### Convert DNA Template program
 
-A Fiserv DNA implementation generally includes existing templates (workflows) containing APPLs (jobs). Rather than manually creating DNA templates in OpCon, the Convert DNA Template program quickly loads hundreds of DNA jobs into OpCon and automatically creates required dependencies between each APPL.
+A Fiserv DNA implementation generally includes existing templates (workflows) containing APPLs (jobs). Rather than manually creating DNA templates in OpCon, the Convert DNA Template program quickly loads hundreds of DNA jobs into OpCon through the OpCon Rest-API and automatically creates required dependencies between each APPL.
 
 ## FAQs
 
@@ -62,9 +62,8 @@ A: The connector files are installed on the OpCon server, typically at `C:\Progr
 |---|---|
 | APPL | A Fiserv DNA application (job), identified by an APPL name and APPL number. |
 | Cycle code | A Fiserv DNA processing cycle identifier passed to a job at run time (for example, `EOM` for end-of-month processing). |
-| DDI | Data Definition Interface — the OpCon service that imports XML schedule definitions created by SMAConvertDNATemplate. |
 | DNA Connector | The full Fiserv DNA integration package for OpCon, including the sub-type, SMARunDNAJob, and SMAConvertDNATemplate. |
 | DNA Query Processor | The `SMADNAQueryProcessor.exe` component that handles queries between OpCon and the Fiserv DNA Oracle database. |
-| Effective date | The processing date passed to a DNA job, in `YYYY/MM/DD` format. |
+| Effective date | The processing date passed to a DNA job, in `YYYY/MM/DD` or `YYYY-MM-DD` format. |
 | SQRWT | SQL Report Writer — the Fiserv DNA program that runs DNA jobs. |
 | SQT | A Fiserv DNA script or template type that defines how a DNA job runs. |
