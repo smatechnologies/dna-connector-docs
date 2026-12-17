@@ -12,7 +12,7 @@ tags:
 
 ## What is it?
 
-SMARunDNAJob connects to the Fiserv DNA Oracle database using a dedicated connection file, `SMAOracleConnection.ini`. This file holds the Oracle server details and encrypted credentials.
+SMARunDNAJob and the DNA Query Processor connect to the Fiserv DNA Oracle database using a dedicated connection file, `SMAOracleConnection.ini`. This file holds the Oracle server details and encrypted credentials.
 
 ## Prerequisites
 
@@ -53,6 +53,7 @@ ServiceName=
 | `HostName` | Yes | The host name of the server running the Fiserv DNA Oracle database. |
 | `Port` | Yes | The port used to connect to the Oracle database. |
 | `ServiceName` | Yes | The Oracle service name for the Fiserv DNA database. |
+| `Timeout` | No | The Oracle connection timeout, in seconds, that the DNA Query Processor uses. Must be a whole number of 1 or more. Default: `120`. SMARunDNAJob does not read this setting. |
 
 :::info NOTE
 If the Oracle service name is not known, run the following SQL query against the Fiserv DNA Oracle database to find it:
