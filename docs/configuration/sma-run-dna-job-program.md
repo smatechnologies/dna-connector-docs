@@ -196,3 +196,17 @@ be left empty, but SMARunDNAJob exits if a key is absent altogether.
 | `DistributionJobScheduleName` | No | Schedule name for the `$JOB:ADD` event generated when distribution copying is active. |
 | `DistributionJobJobName` | No | Job name for the `$JOB:ADD` event generated when distribution copying is active. |
 | `DistributionJobFrequency` | No | Frequency for the `$JOB:ADD` event generated when distribution copying is active. |
+
+### Distribution Ticket files
+
+A Distribution Ticket file is written to `DistributionTicketDirectory` in INI format, with a `[DistributionTicket]` section that holds the following values:
+
+| Key | Value |
+|---|---|
+| `EffectiveDate` | The job's effective date. |
+| `SqtQueueNumber` | The Fiserv DNA queue number of the job. |
+| `SourceFiles` | The output folder that holds the job's output files. |
+| `OpticalReportDirectory` | The value of `OpticalReportDirectory`. |
+| `PartnerReportDirectory` | The value of `PartnerReportDirectory`. |
+
+The `$JOB:ADD` event adds the job named by `DistributionJobJobName` from the schedule named by `DistributionJobScheduleName` to the current day, with the frequency named by `DistributionJobFrequency`. The event passes two job instance properties: `JOB`, the schedule and job name of the DNA job in the form `<schedule>:::<job>`, and `FN`, the full path of the Distribution Ticket file.
