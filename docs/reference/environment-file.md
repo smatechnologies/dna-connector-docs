@@ -24,6 +24,10 @@ Each line in the environment file has the format:
 VARIABLE_NAME=value
 ```
 
+Lines that do not contain a name, an equals sign and a value are skipped. SMARunDNAJob exits if the file named by `EnvFile` does not exist.
+
+SQRWT, and the program named by `AdditionalErrorCheckPath`, run with only the variables in this file. SMARunDNAJob also sets `DBName`, `local` and `oracle_sid` to the database value from `SQTDatabase`; a variable of the same name in the environment file replaces it.
+
 To generate the environment from a machine that can successfully run DNA jobs via `sqrwt.exe`, open a command prompt on that machine and run:
 
 ```
