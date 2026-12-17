@@ -66,6 +66,8 @@ Example of a correct configuration:
 oracleconnfile=C:\ProgramData\opconxps\DNA\SMAOracleConnection.ini
 ```
 
+Starting with version 26.0.1, the DNA Query Processor ends with exit code `1` when it cannot process a request, for example because a configuration file is missing, a required setting is empty, or a line is not in `setting=value` form, and it reports the error message.
+
 If the connection to the OpCon database fails with the message "The certificate chain was issued by an authority that is not trusted", the OpCon SQL Server presents a self-signed or untrusted certificate. Install a trusted certificate on the SQL Server, or set `TrustServerCertificate=True` in `SMADNAQueryProcessor.ini`. See [Configure the DNA Query Server](../configuration/sma-dna-query-server.md).
 
 If a new Oracle connection file is needed, create `SMAOracleConnection.ini` with the following contents:
