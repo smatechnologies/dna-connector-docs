@@ -62,7 +62,6 @@ A: The connector files are installed on the OpCon server, typically at `C:\Progr
 |---|---|
 | APPL | A Fiserv DNA application (job), identified by an APPL name and APPL number. |
 | Cycle code | A Fiserv DNA processing cycle identifier passed to a job at run time (for example, `EOM` for end-of-month processing). |
-| DDI | Data Definition Interface — the OpCon service that imports XML schedule definitions created by SMAConvertDNATemplate. |
 | DNA Connector | The full Fiserv DNA integration package for OpCon, including the sub-type, SMARunDNAJob, and SMAConvertDNATemplate. |
 | DNA Query Processor | The `SMADNAQueryProcessor.exe` component that handles queries between OpCon and the Fiserv DNA Oracle database. |
 | Effective date | The processing date passed to a DNA job, in `YYYY/MM/DD` format. |
